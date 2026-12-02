@@ -325,7 +325,7 @@ $inputPath = (Resolve-Path -LiteralPath $InputFile).ProviderPath
 $model = [IO.File]::ReadAllText($inputPath,[Text.Encoding]::UTF8) | ConvertFrom-Json
 if (!$PSBoundParameters.ContainsKey('OutDir')) {
     $runId = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + [Guid]::NewGuid().ToString('N').Substring(0,8)
-    $OutDir = Join-Path './change-report' $runId
+    $OutDir = Join-Path './.dev-report' $runId
 }
 $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
 Write-Host "[dev-change-report/windows-v3] $PSCommandPath"

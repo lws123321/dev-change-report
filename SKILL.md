@@ -15,7 +15,13 @@ description: 根据当前 VS Code 聊天、Git 改动和已确认的智能体配
 
 生成成品仅使用与本 SKILL.md 同目录的两个预置入口之一：Windows 优先 `build-report.ps1`；macOS / Linux 使用 `build-report.py`。Windows 在没有 Excel/WPS COM 或原入口无法运行时，也可按第 5 节使用 Python 便携入口。两者使用完全相同的输入 JSON 与成品命名。OA 流程的成品清单为 `report.html` 和 `report.xls`，单项请求取对应子集。不要调用旧版 `npx dcr`、`--xlsx`、Word 导出器或其他文档工具，也不要把 Word 当成中间格式。运行失败时返回脚本的实际错误。交付链接只用本次成功运行打印的文件路径，不扫描或复用历史报告。
 
-脚本默认在 `change-report/` 下为本次运行建立独立子目录，启动日志包含 `[dev-change-report/windows-v3]` 或 `[dev-change-report/portable-v4]`、脚本的完整路径和本轮输出目录。用户明确指定成品目录时才传 `-OutDir` / `--out-dir`。仅在当前任务涉及的仓库、当前可见聊天和用户提供的材料内收集信息。读取不到其他聊天或后台配置时，按现有证据写到能够确认的程度。
+在业务项目根目录运行脚本，默认将成品写入 `.dev-report/<本轮唯一编号>/`。只列清单时不创建目录，也不改 `.gitignore`。
+
+**生成前自动维护 `.gitignore`：** 在 Git 项目中，先运行 `git ls-files -- .dev-report/`。若其中已有跟踪或暂存文件，或目录混有无关业务文件，停止并说明冲突，不取消跟踪。否则在项目根目录的 `.gitignore` 中确保有一行 `/.dev-report/`：文件缺失就创建，规则缺失就另起一行追加，不重复添加，保留原内容及换行。写入报告前用 `git check-ignore -q -- .dev-report/.oa-probe` 验证，无需创建探测文件。非 Git 项目不创建 `.gitignore`。指定其他输出目录时，仓库外无需忽略；仓库内只对报告专用目录添加精确的规则。生成后核对 `git status --short --untracked-files=all`，除必要的 `.gitignore` 变更外，不得出现技能产物。产物及本技能追加的规则不计入业务明细，也不暂存或提交。
+
+**临时材料用完即删：** 调用方在仓库外的系统临时目录为本轮新建独占子目录，存放输入 JSON、截图副本和代码快照。将准备、重试和核验纳入同一清理流程（如 `try/finally`）；成功或失败均只清理本轮创建的确切目录，不扫描历史目录，不删除原始素材或成品。清理失败时告知残留路径，不掩盖原始错误。
+
+脚本的启动日志包含 `[dev-change-report/windows-v3]` 或 `[dev-change-report/portable-v4]`、脚本的完整路径和本轮输出目录。用户明确指定成品目录时才传 `-OutDir` / `--out-dir`。仅在当前任务涉及的仓库、当前可见聊天和用户提供的材料内收集信息。读取不到其他聊天或后台配置时，按现有证据写到能够确认的程度。
 
 ## 2. 确定“本次改动”
 
@@ -171,7 +177,7 @@ Windows 便携入口可以在 PowerShell 中用 `py -3 -m venv "$env:LOCALAPPDAT
 | 指定同结构模板 | `-Template "路径"` | `--template "路径"` |
 | 指定成品目录 | `-OutDir "路径"` | `--out-dir "路径"` |
 
-默认交付 `report.html` 和 `report.xls`。两个入口均先在临时目录生成、校验，再发布同名成品，默认每次创建独立的 `change-report/` 子目录。若 Windows COM 不可用，优先使用便携入口；若 Excel 生成仍失败，按用户允许的范围用 `-Only Html` / `--only html` 先交付正文，并说明 Excel 的实际错误。若文件被占用，保留原有报告并提示关闭文件后重试。不得通过改后缀、降级为 CSV 或重建不含验证的 Excel 来规避失败。成功后清理本轮自己创建的输入 JSON 和临时素材（不要删除用户文件），不生成其他无关代码或文件。只把本次脚本成功打印的路径作为交付依据。
+默认交付 `report.html` 和 `report.xls`。两个入口均先在临时目录生成、校验，再发布同名成品，默认每次在 `.dev-report/` 下创建独立子目录。若 Windows COM 不可用，优先使用便携入口；若 Excel 生成仍失败，按用户允许的范围用 `-Only Html` / `--only html` 先交付正文，并说明 Excel 的实际错误。若文件被占用，保留原有报告并提示关闭文件后重试。不得通过改后缀、降级为 CSV 或重建不含验证的 Excel 来规避失败。按第 1 节在成功或失败后清理本轮临时材料，不生成其他无关代码或文件。只把本次脚本成功打印的路径作为交付依据。
 
 ## 6. 交付前核对
 

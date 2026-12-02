@@ -318,7 +318,7 @@ def main():
     if not root.is_dir(): raise ValueError('--repo 必须为目录')
     input_path=args.input_file.expanduser().resolve(strict=True)
     model=as_object(json.loads(input_path.read_text(encoding='utf-8-sig')),'输入 JSON')
-    directory=(args.out_dir or Path('change-report')/(datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])).expanduser().resolve()
+    directory=(args.out_dir or Path('.dev-report')/(datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:8])).expanduser().resolve()
     print(f'[dev-change-report/portable-v4] {Path(__file__).resolve()}',flush=True)
     print(f'本轮输出目录：{directory}',flush=True)
     names=['report.xls','report.html'] if args.only=='both' else ['report.'+args.only]

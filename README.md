@@ -16,7 +16,7 @@ python3 -m venv "$HOME/.cache/dev-change-report/venv"
 
 纯 XLS、明确的纯文字 HTML 或仅引用 OA 图片 URL 时无需 Pillow。一般 macOS 系统自带中文字体；如果检测不到，设置 `DCR_FONT` 为已安装中文字体的实际文件路径。Python 入口不要求安装 Office、WPS 或 PowerShell。
 
-在 VS Code 聊天中正常提出“整理这次改动，生成 OA 开发描述和导入明细”即可。Skill 根据终端实际操作系统选择入口，自动整理本轮 JSON 并生成独立目录下的两个成品。
+在 VS Code 聊天中正常提出“整理这次改动，生成 OA 开发描述和导入明细”即可。Skill 根据终端实际操作系统选择入口，在项目根目录的 `.dev-report/<本轮编号>/` 中生成报告。在 Git 项目中，Skill 会先确保 `.gitignore` 包含 `/.dev-report/`；临时 JSON 和素材副本由 Skill 在核验或失败后清理。手动调用脚本时，忽略规则和临时输入由调用者管理。
 
 ## 手动调用（已有输入 JSON 时）
 
